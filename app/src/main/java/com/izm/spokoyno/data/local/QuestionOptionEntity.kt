@@ -21,5 +21,6 @@ data class QuestionOptionEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val questionId: Int,
     val text: String,
-    val score: Int
+    val score: Int,
+    val trait: String = ""
 )

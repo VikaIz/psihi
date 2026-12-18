@@ -2,7 +2,6 @@ package com.izm.spokoyno.network
 
 import retrofit2.http.GET
 
-// --- Модели данных ---
 data class TestsResponse(
     val version: Int,
     val disclaimer: String,
@@ -17,7 +16,14 @@ data class TestDto(
     val instruction: String,
     val estimatedMinutes: Int,
     val questions: List<QuestionDto>,
-    val interpretations: List<InterpretationDto>
+    val interpretations: List<InterpretationDto>,
+    val scales: List<ScaleDto>? = null
+)
+
+data class ScaleDto(
+    val key: String,
+    val label: String,
+    val max: Int
 )
 
 data class QuestionDto(
@@ -39,7 +45,6 @@ data class InterpretationDto(
     val text: String
 )
 
-// --- Интерфейс Retrofit ---
 interface TestApi {
     @GET("VikaIz/psihi/main/api/tests.json")
     suspend fun getRemoteTests(): TestsResponse

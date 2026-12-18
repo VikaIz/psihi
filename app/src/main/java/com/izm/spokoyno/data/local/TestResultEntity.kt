@@ -10,5 +10,6 @@ data class TestResultEntity(
     val testId: Int,
     val date: Long, // храним время в миллисекундах
     val totalScore: Int,
-    val interpretation: String
+    val interpretation: String,
+    val scaleScoresJson: String = "{}"
 )

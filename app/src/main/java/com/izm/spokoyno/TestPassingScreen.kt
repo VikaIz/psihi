@@ -29,7 +29,8 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
     var currentIndex by remember { mutableIntStateOf(0) }
     var options by remember { mutableStateOf<List<QuestionOptionEntity>>(emptyList()) }
 
-    val answers = remember { mutableStateMapOf<Int, Int>() }
+    // Теперь храним ID выбранной опции для каждого вопроса
+    val selectedOptions = remember { mutableStateMapOf<Int, QuestionOptionEntity>() }
 
     LaunchedEffect(testId) {
         questions = db.questionDao().getQuestionsForTest(testId)
@@ -46,31 +47,43 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
             }
         } else {
             scope.launch {
-                val totalScore = answers.values.sum()
+                // 1. Считаем общий балл
+                val totalScore = selectedOptions.values.sumOf { it.score }
 
+                // 2. Считаем баллы по trait
+                val scaleScores = mutableMapOf<String, Int>()
+                selectedOptions.values.forEach { opt ->
+                    if (opt.trait.isNotEmpty()) {
+                        scaleScores[opt.trait] = (scaleScores[opt.trait] ?: 0) + opt.score
+                    }
+                }
+                val scaleScoresJson = Gson().toJson(scaleScores)
+
+                // 3. Подбираем интерпретацию
                 val testEntity = db.testDao().getTestById(testId)
                 var interpretationText = "Баллов: $totalScore"
 
                 if (testEntity != null) {
                     try {
                         val type = object : TypeToken<List<InterpretationDto>>() {}.type
-                        val interpretations: List<InterpretationDto> = Gson().fromJson(testEntity.interpretationsJson, type)
+                        val interpretations: List<InterpretationDto> =
+                            Gson().fromJson(testEntity.interpretationsJson, type)
 
                         val matched = interpretations.firstOrNull { totalScore in it.min..it.max }
                         if (matched != null) {
                             interpretationText = matched.text
                         }
-                    } catch (_: Exception) {
-                        // Оставляем дефолт, если ошибка парсинга (переменная _ означает, что мы ее игнорируем)
-                    }
+                    } catch (_: Exception) {}
                 }
 
+                // 4. Сохраняем результат
                 val result = TestResultEntity(
                     userId = 1,
                     testId = testId,
                     date = System.currentTimeMillis(),
                     totalScore = totalScore,
-                    interpretation = interpretationText
+                    interpretation = interpretationText,
+                    scaleScoresJson = scaleScoresJson
                 )
 
                 val newId = db.testResultDao().insertResult(result)
@@ -116,12 +129,14 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(options) { option ->
-                val isSelected = answers[currentQuestion.id] == option.score
+                // ИСПРАВЛЕНО: сравниваем по уникальному ID, а не по баллу
+                val isSelected = selectedOptions[currentQuestion.id]?.id == option.id
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            answers[currentQuestion.id] = option.score
+                            selectedOptions[currentQuestion.id] = option
                         },
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
@@ -141,7 +156,7 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
 
         Button(
             onClick = { nextQuestion() },
-            enabled = answers.containsKey(currentQuestion.id),
+            enabled = selectedOptions.containsKey(currentQuestion.id),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(if (currentIndex < questions.size - 1) "Следующий вопрос" else "Завершить тест")

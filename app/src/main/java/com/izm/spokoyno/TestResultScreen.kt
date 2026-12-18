@@ -8,8 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.izm.spokoyno.data.local.AppDatabase
 import com.izm.spokoyno.data.local.TestResultEntity
+import com.izm.spokoyno.network.ScaleDto
 
 @Composable
 fun TestResultScreen(
@@ -21,9 +24,33 @@ fun TestResultScreen(
     val db = AppDatabase.getDatabase(context)
 
     var result by remember { mutableStateOf<TestResultEntity?>(null) }
+    var radarAxes by remember { mutableStateOf<List<RadarAxis>>(emptyList()) }
 
     LaunchedEffect(resultId) {
-        result = db.testResultDao().getResultById(resultId)
+        val r = db.testResultDao().getResultById(resultId)
+        result = r
+        if (r != null) {
+            val test = db.testDao().getTestById(r.testId)
+            if (test != null) {
+                val scaleType = object : TypeToken<List<ScaleDto>>() {}.type
+                val scales: List<ScaleDto> = try {
+                    Gson().fromJson(test.scalesJson, scaleType)
+                } catch (_: Exception) { emptyList() }
+
+                val scoreType = object : TypeToken<Map<String, Int>>() {}.type
+                val scores: Map<String, Int> = try {
+                    Gson().fromJson(r.scaleScoresJson, scoreType)
+                } catch (_: Exception) { emptyMap() }
+
+                radarAxes = scales.map { s ->
+                    RadarAxis(
+                        label = s.label,
+                        value = (scores[s.key] ?: 0).toFloat(),
+                        maxValue = s.max.toFloat()
+                    )
+                }
+            }
+        }
     }
 
     if (result == null) {
@@ -34,17 +61,11 @@ fun TestResultScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Результат теста",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
+        Text("Результат теста", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(16.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -60,15 +81,17 @@ fun TestResultScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = "баллов",
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Text("баллов", style = MaterialTheme.typography.titleMedium)
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (radarAxes.isNotEmpty()) {
+            RadarChart(axes = radarAxes, modifier = Modifier.fillMaxWidth())
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = result?.interpretation ?: "Интерпретация отсутствует",
             style = MaterialTheme.typography.bodyLarge,

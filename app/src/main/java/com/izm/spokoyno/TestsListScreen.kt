@@ -16,6 +16,7 @@ import com.izm.spokoyno.data.local.QuestionEntity
 import com.izm.spokoyno.data.local.QuestionOptionEntity
 import com.izm.spokoyno.data.local.TestEntity
 import com.izm.spokoyno.network.NetworkClient
+import com.izm.spokoyno.network.ScaleDto
 import kotlinx.coroutines.launch
 
 @Composable
@@ -40,8 +41,12 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
                 db.testDao().deleteAllTests()
 
                 response.tests.forEach { dto ->
-                    // Превращаем интерпретации в JSON-строку для Room
+                    // 1. Сериализуем интерпретации
                     val interpretationsJson = Gson().toJson(dto.interpretations)
+
+                    // 2. Сериализуем шкалы (scales) — явно указываем тип для emptyList
+                    val scalesList = dto.scales ?: emptyList<ScaleDto>()
+                    val scalesJson = Gson().toJson(scalesList)
 
                     val testEntity = TestEntity(
                         id = dto.id,
@@ -49,7 +54,8 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
                         description = dto.description,
                         category = dto.category,
                         instruction = dto.instruction,
-                        interpretationsJson = interpretationsJson
+                        interpretationsJson = interpretationsJson,
+                        scalesJson = scalesJson // <-- СОХРАНЯЕМ ОСИ
                     )
                     db.testDao().insertTests(listOf(testEntity))
 
@@ -70,7 +76,8 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
                                 QuestionOptionEntity(
                                     questionId = realQuestionId,
                                     text = optDto.text,
-                                    score = optDto.score
+                                    score = optDto.score,
+                                    trait = optDto.trait ?: "" // <-- СОХРАНЯЕМ TRAIT
                                 )
                             )
                         }

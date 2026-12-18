@@ -10,5 +10,6 @@ data class TestEntity(
     val description: String,
     val category: String,
     val instruction: String,
-    val interpretationsJson: String = "[]" // <-- Должно быть!
+    val interpretationsJson: String = "[]",
+    val scalesJson: String = "[]"
 )

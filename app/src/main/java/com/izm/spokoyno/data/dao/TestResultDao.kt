@@ -4,14 +4,14 @@ import androidx.room.*
 import com.izm.spokoyno.data.local.TestResultEntity
 import kotlinx.coroutines.flow.Flow
 
-// Класс для объединенных данных
 data class TestResultWithTitle(
     val id: Int,
     val testId: Int,
     val date: Long,
     val totalScore: Int,
     val interpretation: String,
-    val testTitle: String // <-- Название теста
+    val testTitle: String?, // Сделали nullable
+    val scaleScoresJson: String
 )
 
 @Dao
@@ -31,10 +31,13 @@ interface TestResultDao {
     @Query("SELECT * FROM test_results ORDER BY date DESC")
     fun getAllResults(): Flow<List<TestResultEntity>>
 
-    // НОВЫЙ ЗАПРОС: Объединяем результат с названием теста
     @Query("""
-        SELECT test_results.id, test_results.testId, test_results.date, 
-               test_results.totalScore, test_results.interpretation, 
+        SELECT test_results.id, 
+               test_results.testId, 
+               test_results.date, 
+               test_results.totalScore, 
+               test_results.interpretation, 
+               test_results.scaleScoresJson,
                tests.title AS testTitle
         FROM test_results
         LEFT JOIN tests ON test_results.testId = tests.id

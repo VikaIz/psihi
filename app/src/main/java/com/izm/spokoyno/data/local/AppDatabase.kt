@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
         QuestionOptionEntity::class,
         TestResultEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -39,7 +39,6 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "spokoyno_database"
                 )
-                    // ИСПРАВЛЕНО: Добавлен параметр dropAllTables = true
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -58,22 +57,16 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         private suspend fun populateDatabase(db: AppDatabase) {
-            val test1 = TestEntity(1, "Шкала тревожности", "Оцените свое состояние за последнюю неделю", "Тревожность", "Отвечайте честно")
-            val test2 = TestEntity(2, "Уровень стресса", "Оцените уровень стресса", "Стресс", "Вспомните последний месяц")
-
-            db.testDao().insertTests(listOf(test1, test2))
-
-            val q1 = QuestionEntity(testId = 1, text = "Я чувствовал тревогу", orderNumber = 1)
-            val q2 = QuestionEntity(testId = 1, text = "Мне было трудно расслабиться", orderNumber = 2)
-            val questionIds = db.questionDao().insertQuestions(listOf(q1, q2))
-
-            val options = listOf(
-                QuestionOptionEntity(questionId = questionIds[0].toInt(), text = "Никогда", score = 0),
-                QuestionOptionEntity(questionId = questionIds[0].toInt(), text = "Часто", score = 3),
-                QuestionOptionEntity(questionId = questionIds[1].toInt(), text = "Никогда", score = 0),
-                QuestionOptionEntity(questionId = questionIds[1].toInt(), text = "Часто", score = 3)
+            val test1 = TestEntity(
+                id = 1,
+                title = "Большая пятёрка (OCEAN)",
+                description = "Профиль личности",
+                category = "личность",
+                instruction = "Оцените утверждение",
+                interpretationsJson = "[]",
+                scalesJson = "[]"
             )
-            db.questionOptionDao().insertOptions(options)
+            db.testDao().insertTests(listOf(test1))
         }
     }
 }
