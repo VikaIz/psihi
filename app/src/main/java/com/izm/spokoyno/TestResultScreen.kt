@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
@@ -64,7 +65,7 @@ fun TestResultScreen(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Результат теста", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.screen_result_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(16.dp))
 
         Card(
@@ -81,7 +82,7 @@ fun TestResultScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text("баллов", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.points_word), style = MaterialTheme.typography.titleMedium)
             }
         }
 
@@ -93,7 +94,7 @@ fun TestResultScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = result?.interpretation ?: "Интерпретация отсутствует",
+            text = result?.interpretation ?: stringResource(R.string.interpretation_missing),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -105,10 +106,10 @@ fun TestResultScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(onClick = onGoToTests, modifier = Modifier.weight(1f)) {
-                Text("К тестам")
+                Text(stringResource(R.string.to_tests))
             }
             OutlinedButton(onClick = onGoToHistory, modifier = Modifier.weight(1f)) {
-                Text("В историю")
+                Text(stringResource(R.string.to_history))
             }
         }
     }

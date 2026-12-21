@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.izm.spokoyno.data.local.AppDatabase
@@ -24,14 +25,14 @@ fun ProfileScreen(onProfileSaved: () -> Unit) {
 
     var name by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
-    var gender by remember { mutableStateOf("Мужской") }
+    var gender by remember { mutableStateOf("") }
 
     // Заполняем поля, если пользователь уже есть (режим редактирования)
     LaunchedEffect(currentUser) {
         if (currentUser != null) {
             name = currentUser?.name ?: ""
             age = currentUser?.age?.toString() ?: ""
-            gender = currentUser?.gender ?: "Мужской"
+            gender = currentUser?.gender ?: context.getString(R.string.gender_male)
         }
     }
 
@@ -43,7 +44,7 @@ fun ProfileScreen(onProfileSaved: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = if (currentUser == null) "Давай познакомимся" else "Редактирование профиля",
+            text = stringResource(if (currentUser == null) R.string.meet_greeting else R.string.edit_profile),
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(modifier = Modifier.height(24.dp))
@@ -51,7 +52,7 @@ fun ProfileScreen(onProfileSaved: () -> Unit) {
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Ваше имя") },
+            label = { Text(stringResource(R.string.name_hint)) },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -59,28 +60,28 @@ fun ProfileScreen(onProfileSaved: () -> Unit) {
         OutlinedTextField(
             value = age,
             onValueChange = { age = it },
-            label = { Text("Возраст") },
+            label = { Text(stringResource(R.string.age_hint)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Пол", style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.Start))
+        Text(stringResource(R.string.gender_label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.Start))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(
-                selected = gender == "Мужской",
-                onClick = { gender = "Мужской" },
-                modifier = Modifier.selectable(selected = gender == "Мужской", onClick = { gender = "Мужской" })
+                selected = gender == stringResource(R.string.gender_male),
+                onClick = { gender = context.getString(R.string.gender_male) },
+                modifier = Modifier.selectable(selected = gender == stringResource(R.string.gender_male), onClick = { gender = context.getString(R.string.gender_male) })
             )
-            Text("Мужской", modifier = Modifier.padding(end = 16.dp))
+            Text(stringResource(R.string.gender_male), modifier = Modifier.padding(end = 16.dp))
 
             RadioButton(
-                selected = gender == "Женский",
-                onClick = { gender = "Женский" },
-                modifier = Modifier.selectable(selected = gender == "Женский", onClick = { gender = "Женский" })
+                selected = gender == stringResource(R.string.gender_female),
+                onClick = { gender = context.getString(R.string.gender_female) },
+                modifier = Modifier.selectable(selected = gender == stringResource(R.string.gender_female), onClick = { gender = context.getString(R.string.gender_female) })
             )
-            Text("Женский")
+            Text(stringResource(R.string.gender_female))
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -102,7 +103,7 @@ fun ProfileScreen(onProfileSaved: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Сохранить")
+            Text(stringResource(R.string.save))
         }
     }
 }

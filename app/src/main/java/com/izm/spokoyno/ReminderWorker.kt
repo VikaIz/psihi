@@ -9,8 +9,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         // Показываем уведомление
         NotificationHelper.showNotification(
             applicationContext,
-            "Спокойно",
-            "Пора пройти тест и проверить свое состояние! 😌"
+            applicationContext.getString(R.string.notification_title),
+            applicationContext.getString(R.string.notification_message)
         )
         return Result.success()
     }

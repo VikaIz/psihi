@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -61,7 +62,7 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
 
                 // 3. Подбираем интерпретацию
                 val testEntity = db.testDao().getTestById(testId)
-                var interpretationText = "Баллов: $totalScore"
+                var interpretationText = context.getString(R.string.score_label, totalScore)
 
                 if (testEntity != null) {
                     try {
@@ -114,7 +115,7 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Вопрос ${currentIndex + 1} из ${questions.size}",
+            text = stringResource(R.string.question_progress, currentIndex + 1, questions.size),
             style = MaterialTheme.typography.labelLarge
         )
 
@@ -159,7 +160,7 @@ fun TestPassingScreen(testId: Int, onTestFinished: (Int) -> Unit) {
             enabled = selectedOptions.containsKey(currentQuestion.id),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (currentIndex < questions.size - 1) "Следующий вопрос" else "Завершить тест")
+            Text(stringResource(if (currentIndex < questions.size - 1) R.string.next_question else R.string.btn_finish_test))
         }
     }
 }

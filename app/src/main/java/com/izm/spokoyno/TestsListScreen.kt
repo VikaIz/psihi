@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
@@ -87,7 +88,7 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
 
                 isLoading = false
             } catch (e: Exception) {
-                errorText = "Ошибка загрузки: ${e.message}"
+                errorText = context.getString(R.string.load_error, e.message ?: "")
                 isLoading = false
             }
         }
@@ -102,12 +103,12 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         if (user != null) {
             Text(
-                text = "Здравствуй, ${user?.name}!",
+                text = stringResource(R.string.greeting_user, user?.name.orEmpty()),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Как себя чувствуешь сегодня?",
+                text = stringResource(R.string.feeling_prompt),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -119,9 +120,9 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Доступные тесты", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.available_tests), style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = { loadFromNetwork() }, enabled = !isLoading) {
-                Text("Обновить")
+                Text(stringResource(R.string.refresh))
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -141,7 +142,7 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
                     Text(text = errorText!!, color = MaterialTheme.colorScheme.error)
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(onClick = { loadFromNetwork() }) {
-                        Text("Повторить")
+                        Text(stringResource(R.string.retry))
                     }
                 }
             }
@@ -155,7 +156,7 @@ fun TestsListScreen(onTestClick: (Int) -> Unit) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(test.title, style = MaterialTheme.typography.titleMedium)
                                 Text(test.description, style = MaterialTheme.typography.bodyMedium)
-                                Text("Категория: ${test.category}", style = MaterialTheme.typography.labelSmall)
+                                Text(stringResource(R.string.category_label, test.category), style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }

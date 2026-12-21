@@ -12,16 +12,15 @@ import androidx.core.app.NotificationManagerCompat
 
 object NotificationHelper {
     private const val CHANNEL_ID = "spokoyno_reminders"
-    private const val CHANNEL_NAME = "Напоминания о тестах"
 
     fun createNotificationChannel(context: Context) {
         // Проверка SDK_INT >= O убрана, так как minSdk = 29
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            context.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Еженедельные напоминания пройти психологический тест"
+            description = context.getString(R.string.notification_channel_description)
             enableVibration(true)
         }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

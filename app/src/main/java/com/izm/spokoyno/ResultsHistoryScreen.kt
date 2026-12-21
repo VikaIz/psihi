@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
@@ -33,10 +34,10 @@ fun ResultsHistoryScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("История результатов", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.screen_history_title), style = MaterialTheme.typography.titleLarge)
             if (results.isNotEmpty()) {
                 TextButton(onClick = { scope.launch { db.testResultDao().clearHistory() } }) {
-                    Text("Очистить", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -92,17 +93,17 @@ fun HistoryCard(result: TestResultWithTitle, db: AppDatabase) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Используем fallback, если название теста отсутствует
             Text(
-                text = result.testTitle ?: "Неизвестный тест",
+                text = result.testTitle ?: stringResource(R.string.unknown_test),
                 style = MaterialTheme.typography.titleMedium
             )
-            Text("Дата: $dateStr")
-            Text("Баллы: ${result.totalScore}")
-            Text("Оценка: ${result.interpretation}")
+            Text(stringResource(R.string.date_label, dateStr))
+            Text(stringResource(R.string.points_label, result.totalScore))
+            Text(stringResource(R.string.assessment_label, result.interpretation))
 
             if (!expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Нажмите, чтобы увидеть диаграмму",
+                    text = stringResource(R.string.tap_for_chart),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold

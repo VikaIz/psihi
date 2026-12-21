@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -52,15 +53,15 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
     var freqExpanded by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
 
-    val daysOfWeek = listOf("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье")
-    val themeNames = listOf("Системная", "Светлая", "Тёмная")
+    val daysOfWeek = listOf(R.string.monday, R.string.tuesday, R.string.wednesday, R.string.thursday, R.string.friday, R.string.saturday, R.string.sunday)
+    val themeNames = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
 
     // БЕЗОПАСНЫЙ ЗАПРОС РАЗРЕШЕНИЯ
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            NotificationHelper.showNotification(context, "Спокойно", "Пора пройти тест и проверить свое состояние! 😌")
+            NotificationHelper.showNotification(context, context.getString(R.string.notification_title), context.getString(R.string.notification_message))
         }
     }
 
@@ -70,11 +71,11 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
             .padding(16.dp)
             .verticalScroll(rememberScrollState()) // <-- Скролл
     ) {
-        Text("Настройки", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(16.dp))
 
         OutlinedButton(onClick = onEditProfileClick, modifier = Modifier.fillMaxWidth()) {
-            Text("Редактировать данные профиля")
+            Text(stringResource(R.string.edit_profile_button))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -82,24 +83,24 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // --- ВЫБОР ТЕМЫ ---
-        Text("Оформление", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(8.dp))
         ExposedDropdownMenuBox(
             expanded = themeExpanded,
             onExpandedChange = { themeExpanded = !themeExpanded }
         ) {
             OutlinedTextField(
-                value = themeNames[themeSetting],
+                value = stringResource(themeNames[themeSetting]),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Тема приложения") },
+                label = { Text(stringResource(R.string.app_theme)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = themeExpanded) },
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = themeExpanded, onDismissRequest = { themeExpanded = false }) {
                 themeNames.forEachIndexed { index, name ->
                     DropdownMenuItem(
-                        text = { Text(name) },
+                        text = { Text(stringResource(name)) },
                         onClick = {
                             scope.launch { prefs.setTheme(index) }
                             themeExpanded = false
@@ -119,7 +120,7 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Напоминания", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.reminders), style = MaterialTheme.typography.titleMedium)
             Switch(
                 checked = remindersEnabled,
                 onCheckedChange = { remindersEnabled = it }
@@ -135,19 +136,19 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
                 onExpandedChange = { freqExpanded = !freqExpanded }
             ) {
                 OutlinedTextField(
-                    value = if (reminderFreq == "daily") "Ежедневно" else "Еженедельно",
+                    value = stringResource(if (reminderFreq == "daily") R.string.daily else R.string.weekly),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Частота") },
+                    label = { Text(stringResource(R.string.frequency)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = freqExpanded) },
                     modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = freqExpanded, onDismissRequest = { freqExpanded = false }) {
-                    DropdownMenuItem(text = { Text("Ежедневно") }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.daily)) }, onClick = {
                         reminderFreq = "daily"
                         freqExpanded = false
                     })
-                    DropdownMenuItem(text = { Text("Еженедельно") }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.weekly)) }, onClick = {
                         reminderFreq = "weekly"
                         freqExpanded = false
                     })
@@ -163,16 +164,16 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
                     onExpandedChange = { dayExpanded = !dayExpanded }
                 ) {
                     OutlinedTextField(
-                        value = daysOfWeek[reminderDay - 1],
+                        value = stringResource(daysOfWeek[reminderDay - 1]),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("День недели") },
+                        label = { Text(stringResource(R.string.day_of_week)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dayExpanded) },
                         modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
                     ExposedDropdownMenu(expanded = dayExpanded, onDismissRequest = { dayExpanded = false }) {
                         daysOfWeek.forEachIndexed { index, day ->
-                            DropdownMenuItem(text = { Text(day) }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(day)) }, onClick = {
                                 reminderDay = index + 1
                                 dayExpanded = false
                             })
@@ -193,7 +194,7 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
                     onValueChange = {},
                     readOnly = true,
                     enabled = false,
-                    label = { Text("Время (нажмите для выбора)") },
+                    label = { Text(stringResource(R.string.time_picker_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         disabledTextColor = MaterialTheme.colorScheme.onSurface,
@@ -225,7 +226,7 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Сохранить настройки напоминаний")
+                Text(stringResource(R.string.save_reminder_settings))
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -241,13 +242,13 @@ fun SettingsScreen(onEditProfileClick: () -> Unit) {
                     }
                     NotificationHelper.showNotification(
                         context,
-                        "Спокойно",
-                        "Пора пройти тест и проверить свое состояние! 😌"
+                        context.getString(R.string.notification_title),
+                        context.getString(R.string.notification_message)
                     )
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Проверить уведомление сейчас")
+                Text(stringResource(R.string.check_notification_now))
             }
         }
     }
@@ -290,7 +291,7 @@ fun WheelTimePickerDialog(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Выберите время", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.choose_time), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
@@ -328,14 +329,14 @@ fun WheelTimePickerDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Отмена")
+                        Text(stringResource(R.string.cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(onClick = {
                         // Добавлен Locale.getDefault()
                         onTimeSelected(String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute))
                     }) {
-                        Text("ОК")
+                        Text(stringResource(R.string.ok))
                     }
                 }
             }
